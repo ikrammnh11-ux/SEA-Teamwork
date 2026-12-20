@@ -92,7 +92,6 @@ onAuthStateChanged(auth,u=>{
   onSnapshot(collection(db,"instr"),s=>{ins=[{},{}];s.docs.forEach(d=>{const[t,c]=d.id.split("_");ins[+c][t]=d.data()});render()},()=>{});
 });
 signInAnonymously(auth).catch(e=>{$("note").textContent="Could not connect: "+e.code});
-render();
 const rowsOf=(i,d)=>{
   const mineT=tasks.filter(t=>t.slot===i);
   const c=d>=todayStr()?mineT.filter(t=>t.date<d&&!t.done).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created):[];
@@ -154,6 +153,7 @@ $("date").onchange=e=>e.target.value&&setDay(e.target.value);
 $("prev").onclick=()=>{const d=new Date(day+"T00:00");d.setDate(d.getDate()-1);setDay(iso(d))};
 $("next").onclick=()=>{const d=new Date(day+"T00:00");d.setDate(d.getDate()+1);setDay(iso(d))};
 $("today").onclick=()=>setDay(todayStr());
+render();
 </script>
 </body>
 </html>
