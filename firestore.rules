@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tasks/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.slot in [0,1,2,3,4]
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.keys().hasOnly(['slot','date','title','done','created']);
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done']);
+      allow delete: if request.auth != null;
+    }
+    match /instr/{id} {
+      allow read: if request.auth != null;
+      allow create, update, delete: if request.auth != null && id.matches('.*_[01]')
+        && (request.method == 'delete' || request.resource.data.text.size() <= 1000);
+    }
+  }
+}
